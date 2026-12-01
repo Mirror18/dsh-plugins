@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mirror18 DSH plugins</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 15px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 46rem; margin: 3rem auto; padding: 0 1.25rem; }
+  h1 { font-size: 1.5rem; margin-bottom: .25rem; }
+  .sub { color: #666; margin-top: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 1.5rem 0; }
+  th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid #8884; }
+  th { font-weight: 600; font-size: .85rem; text-transform: uppercase; letter-spacing: .03em; color: #666; }
+  code { background: #8882; padding: .12em .4em; border-radius: 4px; font-size: .9em; }
+  pre { background: #8881; padding: .8rem 1rem; border-radius: 6px; overflow-x: auto; }
+  a { color: #1f4fd8; }
+</style>
+</head>
+<body>
+<h1>Mirror18 DSH plugins</h1>
+<p class="sub">Plugin market index for <a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness</a>.</p>
+
+<p><strong>Index URL</strong> — add this to DSH Settings → Plugin market → Indexes:</p>
+<pre><code id="idx"></code></pre>
+
+<table>
+  <thead><tr><th>Package</th><th>Version</th><th>About</th></tr></thead>
+  <tbody id="rows"><tr><td colspan="3">Loading…</td></tr></tbody>
+</table>
+
+<p><small>This page reads <a href="./index.json">index.json</a> from this origin.</small></p>
+
+<script>
+  const url = new URL('index.json', location.href).href
+  document.getElementById('idx').textContent = url
+  fetch(url)
+    .then((r) => r.json())
+    .then((doc) => {
+      const rows = document.getElementById('rows')
+      rows.textContent = ''
+      for (const plugin of doc.plugins) {
+        const tr = document.createElement('tr')
+        const name = document.createElement('td')
+        const link = document.createElement('a')
+        link.href = plugin.homepage || plugin.repository?.url || '#'
+        link.textContent = plugin.name
+        name.append(link)
+        const ver = document.createElement('td')
+        ver.append(document.createTextNode(String(plugin.versions[0]?.version ?? '')))
+        const desc = document.createElement('td')
+        desc.textContent = plugin.description?.en ?? plugin.title?.en ?? ''
+        tr.append(name, ver, desc)
+        rows.append(tr)
+      }
+    })
+    .catch((error) => {
+      document.getElementById('rows').innerHTML = '<tr><td colspan="3">failed to load index.json</td></tr>'
+      console.error(error)
+    })
+</script>
+</body>
+</html>
